@@ -1,4 +1,5 @@
-package gogenlicense
+// Package fileurl wraps (*licenses.Library).FileURL without exposing its internal source.Client parameter.
+package fileurl
 
 import (
 	"context"
@@ -8,17 +9,18 @@ import (
 	"github.com/google/go-licenses/v2/licenses"
 )
 
-// This entire file is a huge hack and shouldn't be needed.
+// This entire package is a huge hack and shouldn't be needed.
 // Please bump https://github.com/google/go-licenses/issues/256.
 
 var libraryFunc = reflect.ValueOf((*licenses.Library).FileURL)
 var sourceClientTyp = libraryFunc.Type().In(2).Elem() // reflect.TypeFor[source.Client]
 
-// like (*licenses.Library).FileURL, but not taking an internal parameter
-func goLicensesLibraryFileURL(lib *licenses.Library, context context.Context, client *http.Client, file string) (string, error) {
+// FileURL behaves like (*licenses.Library).FileURL, taking a standard *http.Client
+// instead of go-licenses' internal source.Client.
+func FileURL(lib *licenses.Library, ctx context.Context, client *http.Client, file string) (string, error) {
 	result := libraryFunc.Call([]reflect.Value{
 		reflect.ValueOf(lib),
-		reflect.ValueOf(context),
+		reflect.ValueOf(ctx),
 		newSourceClient(client),
 		reflect.ValueOf(file),
 	})

@@ -83,6 +83,8 @@ import (
 )
 
 func main() {
+	parseFlags()
+
 	result, err := gogenlicense.Format(globalContext, gogenlicense.Options{
 		ModulePaths: argImportPaths,
 
@@ -91,6 +93,7 @@ func main() {
 		OutPackage:      flagOutPackage,
 		DeclarationName: flagDeclarationName,
 		SkipNoLicense:   flagSkipNoLicense,
+		SkipNotices:     flagSkipNotices,
 	})
 	if err != nil {
 		log.Fatal(err)
@@ -120,7 +123,7 @@ var flagModule bool
 var flagSkipNoLicense bool
 var flagSkipNotices bool
 
-func init() {
+func parseFlags() {
 	// HACK HACK HACK: remove glog flags by re-initializing the flagset
 	flag.CommandLine = flag.NewFlagSet(os.Args[0], flag.ExitOnError)
 
