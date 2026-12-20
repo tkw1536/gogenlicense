@@ -81,6 +81,12 @@ See also the [legal subpackage](./legal/docs_notices.go) for full licenses of us
 
 ## Changelog
 
+### Version 2.1.0 (Released [Dec 20 2026](https://github.com/tkw1536/gogenlicense/releases/tag/v2.1.0))
+
+- parse `go-import` and `go-source` meta tags with `encoding/xml` instead of regexes
+- extract source URL resolution into `internal/source` with a declarative host table
+- fix Codeberg pseudo-version commit URLs and subpackage major-version handling
+
 ### Version 2.0.0 (Release [Dec 20 2026](https://github.com/tkw1536/gogenlicense/releases/tag/v2.0.0))
 
 - move CLI to module root (`go.tkw01536.de/gogenlicense/v2`) and library code to `internal/`
