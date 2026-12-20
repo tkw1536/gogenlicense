@@ -17,7 +17,6 @@ import (
 	"time"
 
 	"github.com/google/go-licenses/v2/licenses"
-	"go.opencensus.io/plugin/ochttp"
 	"go.tkw01536.de/gogenlicense/internal/fileurl"
 )
 
@@ -73,8 +72,7 @@ func find(ctx context.Context, options Options) ([]Library, error) {
 	libraries := make([]Library, 0, len(libs))
 
 	cl := &http.Client{
-		Transport: &ochttp.Transport{},
-		Timeout:   time.Minute,
+		Timeout: time.Minute,
 	}
 
 	for _, lib := range libs {
