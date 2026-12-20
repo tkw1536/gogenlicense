@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"go.tkw01536.de/gogenlicense/v2/internal/licenses"
+	"go.tkw01536.de/gogenlicense/v2/internal/source"
 )
 
 // library wraps a discovered licenses.Library with formatted display metadata.
@@ -84,7 +85,7 @@ func find(ctx context.Context, options Options) ([]library, error) {
 			log.Printf("warning: multiple licenses detected for %q, using %q", name, matches[0].Name)
 		}
 
-		url, err := licenses.FileURL(ctx, cl, lib, lib.LicenseFile)
+		url, err := source.FileURL(ctx, cl, lib.Path, lib.Version, lib.Dir, lib.LicenseFile)
 		if err != nil {
 			log.Printf("warning: unable to determine license URL for %q: %v", name, err)
 		}
@@ -100,7 +101,7 @@ func find(ctx context.Context, options Options) ([]library, error) {
 			libEntry.NoticeFile = ""
 			libEntry.NoticeText = ""
 		} else if lib.NoticeFile != "" {
-			noticeURL, urlErr := licenses.FileURL(ctx, cl, lib, lib.NoticeFile)
+			noticeURL, urlErr := source.FileURL(ctx, cl, lib.Path, lib.Version, lib.Dir, lib.NoticeFile)
 			if urlErr != nil {
 				log.Printf("warning: unable to determine notice URL for %q: %v", name, urlErr)
 			}

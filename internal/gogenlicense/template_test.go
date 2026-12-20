@@ -84,8 +84,8 @@ func TestTemplateAsHeading(t *testing.T) {
 	}{
 		{
 			name:  "module path",
-			input: "Module github.com/foo/bar",
-			want:  "Module github com foo bar",
+			input: "Module git.vanity.invalid/foo/bar",
+			want:  "Module git vanity invalid foo bar",
 		},
 		{
 			name:  "collapses repeated punctuation",
