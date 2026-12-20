@@ -7,10 +7,9 @@ The list of go modules, along with their licenses, is listed below.
 {{ range $index, $library := .Libraries }}
 {{ $library.Title | asheading }}
 
-The {{ $library.Title }} is licensed under the Terms of the {{ $library.LicenseName }} License. 
-{{if $library.LibraryURL }}See also {{$library.LibraryURL}}{{ if $library.NoticeURL}} and {{ $library.NoticeURL }}{{ end }}.
+The {{ $library.Title }} is licensed under the Terms of the {{ $library.LicenseName }} License. {{if $library.LibraryURL }}
+See also {{$library.LibraryURL}}{{ if $library.NoticeURL}} and {{ $library.NoticeURL }}{{ end }}.{{ end }}
 
 {{ prefix $library.LicenseText " " }}{{ if $library.NoticeText }}
 {{ prefix $library.NoticeText " " }}{{ end }}
-{{ end }}
 {{end}}

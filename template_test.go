@@ -221,9 +221,7 @@ func TestGenerateGolden(t *testing.T) {
 	}
 }
 
-func TestGenerateDocOmitsTextWhenURLIsEmpty(t *testing.T) {
-	// Documents current doc.txt.tpl behavior: license text is only rendered in
-	// godoc comments when LibraryURL is non-empty.
+func TestGenerateDocIncludesTextWhenURLIsEmpty(t *testing.T) {
 	libs := []Library{
 		{
 			Path:        "example.com/nourl",
@@ -237,13 +235,13 @@ func TestGenerateDocOmitsTextWhenURLIsEmpty(t *testing.T) {
 	if err != nil {
 		t.Fatalf("generate() unexpected error: %v", err)
 	}
-	// The constant value still contains the license text.
+	// Both the constant value and the godoc comment should contain the license text.
 	if !strings.Contains(src, `const N = "`) || !strings.Contains(src, "UNIQUE_MIT_TEXT") {
 		t.Fatalf("expected UNIQUE_MIT_TEXT in generated constant")
 	}
 	constIdx := strings.Index(src, "const N = ")
 	docPart := src[:constIdx]
-	if strings.Contains(docPart, "UNIQUE_MIT_TEXT") {
-		t.Errorf("did not expect UNIQUE_MIT_TEXT in doc comment when LibraryURL is empty")
+	if !strings.Contains(docPart, "UNIQUE_MIT_TEXT") {
+		t.Errorf("expected UNIQUE_MIT_TEXT in doc comment even when LibraryURL is empty")
 	}
 }

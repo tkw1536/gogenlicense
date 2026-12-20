@@ -99,12 +99,7 @@ func main() {
 		log.Fatal(err)
 	}
 
-	if flagOutFile == "" {
-		fmt.Println(result)
-		return
-	}
-
-	err = os.WriteFile(flagOutFile, []byte(result), os.ModePerm)
+	err = os.WriteFile(flagOutFile, []byte(result), 0o644)
 	if err != nil {
 		log.Fatal(err)
 	}

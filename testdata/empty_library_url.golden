@@ -14,4 +14,6 @@ package custompkg
 // # Module example com nourl
 //
 // The Module example.com/nourl is licensed under the Terms of the MIT License.
+//
+//	MIT License text without URL.
 const CustomNotices = "The following go packages are imported:\n- example.com/nourl (MIT)\n\n================================================================================\n\n\n================================================================================\nModule example.com/nourl\nLicensed under the Terms of the MIT License. \n\nMIT License text without URL.\n================================================================================\n"

@@ -104,7 +104,7 @@ func find(ctx context.Context, options Options) ([]Library, error) {
 			return nil, fmt.Errorf("unable to read license file %q: %w", lib.LicenseFile, err)
 		}
 
-		url, _ := fileurl.FileURL(lib, context.Background(), cl, lib.LicenseFile)
+		url, _ := fileurl.FileURL(lib, ctx, cl, lib.LicenseFile)
 
 		library := Library{
 			Path:  name,
@@ -120,7 +120,7 @@ func find(ctx context.Context, options Options) ([]Library, error) {
 			noticeText, err := os.ReadFile(noticeFile)
 			if err == nil && noticeFile != lib.LicenseFile {
 				library.NoticeText = string(noticeText)
-				library.NoticeURL, _ = fileurl.FileURL(lib, context.Background(), cl, noticeFile)
+				library.NoticeURL, _ = fileurl.FileURL(lib, ctx, cl, noticeFile)
 			}
 		}
 
