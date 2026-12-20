@@ -1,6 +1,7 @@
 package gogenlicense
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -83,9 +84,9 @@ func createFixtureWorkspace(t *testing.T, fopts fixtureOpts) (appDir string) {
 		goMod.WriteString("\texample.com/nolicense v0.0.0\n")
 	}
 	goMod.WriteString(")\n\nreplace (\n")
-	goMod.WriteString("\texample.com/alpha => " + alphaDir + "\n")
-	goMod.WriteString("\texample.com/beta => " + betaDir + "\n")
-	goMod.WriteString("\texample.com/testonly => " + testOnlyDir + "\n")
+	fmt.Fprintf(&goMod, "\texample.com/alpha => %s\n", alphaDir)
+	fmt.Fprintf(&goMod, "\texample.com/beta => %s\n", betaDir)
+	fmt.Fprintf(&goMod, "\texample.com/testonly => %s\n", testOnlyDir)
 
 	var appGo strings.Builder
 	appGo.WriteString("package app\n\nimport (\n")
@@ -95,7 +96,7 @@ func createFixtureWorkspace(t *testing.T, fopts fixtureOpts) (appDir string) {
 		noLicDir := filepath.Join(root, "nolicense")
 		writeFile(t, filepath.Join(noLicDir, "go.mod"), "module example.com/nolicense\n\ngo 1.25\n")
 		writeFile(t, filepath.Join(noLicDir, "nolicense.go"), "package nolicense\n\nconst Name = \"nolicense\"\n")
-		goMod.WriteString("\texample.com/nolicense => " + noLicDir + "\n")
+		fmt.Fprintf(&goMod, "\texample.com/nolicense => %s\n", noLicDir)
 		appGo.WriteString("\t\"example.com/nolicense\"\n")
 	}
 	goMod.WriteString(")\n")
