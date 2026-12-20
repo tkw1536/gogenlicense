@@ -29,6 +29,46 @@ func TestFormatCanceledContext(t *testing.T) {
 	}
 }
 
+func TestFormatInvalidIdentifiers(t *testing.T) {
+	tests := []struct {
+		name string
+		opts gogenlicense.Options
+	}{
+		{
+			name: "empty package",
+			opts: gogenlicense.Options{OutPackage: "", DeclarationName: "Notices"},
+		},
+		{
+			name: "keyword package",
+			opts: gogenlicense.Options{OutPackage: "func", DeclarationName: "Notices"},
+		},
+		{
+			name: "invalid package",
+			opts: gogenlicense.Options{OutPackage: "bad-pkg", DeclarationName: "Notices"},
+		},
+		{
+			name: "empty declaration",
+			opts: gogenlicense.Options{OutPackage: "legal", DeclarationName: ""},
+		},
+		{
+			name: "keyword declaration",
+			opts: gogenlicense.Options{OutPackage: "legal", DeclarationName: "type"},
+		},
+		{
+			name: "digit prefix declaration",
+			opts: gogenlicense.Options{OutPackage: "legal", DeclarationName: "1Notices"},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := gogenlicense.Format(t.Context(), tc.opts); err == nil {
+				t.Errorf("Format(%+v) expected error, got nil", tc.opts)
+			}
+		})
+	}
+}
+
 func TestFormatDeterministicAndCompilable(t *testing.T) {
 	root := t.TempDir()
 	depDir := filepath.Join(root, "dep")

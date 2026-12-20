@@ -18,6 +18,9 @@ var sourceClientTyp = libraryFunc.Type().In(2).Elem() // reflect.TypeFor[source.
 // FileURL behaves like (*licenses.Library).FileURL, taking a standard *http.Client
 // instead of go-licenses' internal source.Client.
 func FileURL(lib *licenses.Library, ctx context.Context, client *http.Client, file string) (string, error) {
+	if client == nil {
+		client = http.DefaultClient
+	}
 	result := libraryFunc.Call([]reflect.Value{
 		reflect.ValueOf(lib),
 		reflect.ValueOf(ctx),

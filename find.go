@@ -8,8 +8,10 @@ import (
 	"context"
 	_ "embed"
 	"fmt"
+	"log"
 	"net/http"
 	"os"
+	"path"
 	"path/filepath"
 	"slices"
 	"sort"
@@ -60,8 +62,8 @@ func find(ctx context.Context, options Options) ([]Library, error) {
 	}
 
 	paths := make([]string, len(options.ModulePaths))
-	for idx, path := range options.ModulePaths {
-		paths[idx] = filepath.Join(path, "...")
+	for idx, modPath := range options.ModulePaths {
+		paths[idx] = path.Join(modPath, "...")
 	}
 
 	libs, err := licenses.Libraries(ctx, classifier, options.IncludeTests, nil, paths...)
@@ -76,6 +78,10 @@ func find(ctx context.Context, options Options) ([]Library, error) {
 	}
 
 	for _, lib := range libs {
+		if err := ctx.Err(); err != nil {
+			return nil, fmt.Errorf("context cancelled: %v", err)
+		}
+
 		name := lib.Name()
 
 		// do not include the 'root' paths inside the output
@@ -96,13 +102,19 @@ func find(ctx context.Context, options Options) ([]Library, error) {
 			}
 			return nil, fmt.Errorf("license classifier returned no licenses for %q", name)
 		}
+		if len(licenses) > 1 {
+			log.Printf("warning: multiple licenses detected for %q, using %q", name, licenses[0].Name)
+		}
 
 		licenseText, err := os.ReadFile(lib.LicenseFile)
 		if err != nil {
 			return nil, fmt.Errorf("unable to read license file %q: %w", lib.LicenseFile, err)
 		}
 
-		url, _ := fileurl.FileURL(lib, ctx, cl, lib.LicenseFile)
+		url, err := fileurl.FileURL(lib, ctx, cl, lib.LicenseFile)
+		if err != nil {
+			log.Printf("warning: unable to determine license URL for %q: %v", name, err)
+		}
 
 		library := Library{
 			Path:  name,
@@ -110,15 +122,20 @@ func find(ctx context.Context, options Options) ([]Library, error) {
 
 			LicenseName: licenses[0].Name,
 			LibraryURL:  url,
-			LicenseText: string(licenseText),
+			LicenseText: normalizeNewlines(string(licenseText)),
 		}
 
 		if !options.SkipNotices {
-			noticeFile := filepath.Join(filepath.Dir(lib.LicenseFile), "NOTICE")
-			noticeText, err := os.ReadFile(noticeFile)
-			if err == nil && noticeFile != lib.LicenseFile {
-				library.NoticeText = string(noticeText)
-				library.NoticeURL, _ = fileurl.FileURL(lib, ctx, cl, noticeFile)
+			if noticeFile := findNoticeFile(filepath.Dir(lib.LicenseFile)); noticeFile != "" && noticeFile != lib.LicenseFile {
+				noticeText, err := os.ReadFile(noticeFile)
+				if err == nil {
+					library.NoticeText = normalizeNewlines(string(noticeText))
+					noticeURL, urlErr := fileurl.FileURL(lib, ctx, cl, noticeFile)
+					if urlErr != nil {
+						log.Printf("warning: unable to determine notice URL for %q: %v", name, urlErr)
+					}
+					library.NoticeURL = noticeURL
+				}
 			}
 		}
 
@@ -131,4 +148,27 @@ func find(ctx context.Context, options Options) ([]Library, error) {
 	})
 
 	return append([]Library{goStandardLibrary}, libraries...), nil
+}
+
+func normalizeNewlines(s string) string {
+	return strings.ReplaceAll(s, "\r\n", "\n")
+}
+
+// findNoticeFile looks for a NOTICE, NOTICE.txt, or NOTICE.md file (case-insensitive) in dir.
+func findNoticeFile(dir string) string {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return ""
+	}
+	for _, preferred := range []string{"notice", "notice.txt", "notice.md"} {
+		for _, entry := range entries {
+			if entry.IsDir() {
+				continue
+			}
+			if strings.EqualFold(entry.Name(), preferred) {
+				return filepath.Join(dir, entry.Name())
+			}
+		}
+	}
+	return ""
 }

@@ -129,6 +129,18 @@ func TestFindModulePath(t *testing.T) {
 		}
 	})
 
+	t.Run("no module directive returns error", func(t *testing.T) {
+		root := t.TempDir()
+		if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte("go 1.25\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+
+		_, err := gogenlicense.FindModulePath(root)
+		if err == nil || !strings.Contains(err.Error(), "no module directive") {
+			t.Errorf("FindModulePath() error = %v, want error containing \"no module directive\"", err)
+		}
+	})
+
 	t.Run("no go.mod returns error", func(t *testing.T) {
 		dir := t.TempDir()
 		if _, err := gogenlicense.FindModuleRoot(filepath.Dir(dir)); err == nil {

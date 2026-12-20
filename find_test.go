@@ -233,3 +233,40 @@ func TestFindSkipNoLicense(t *testing.T) {
 		}
 	})
 }
+
+func TestNormalizeNewlines(t *testing.T) {
+	if got := normalizeNewlines("a\r\nb\nc\r\n"); got != "a\nb\nc\n" {
+		t.Errorf("normalizeNewlines() = %q, want %q", got, "a\nb\nc\n")
+	}
+}
+
+func TestFindNoticeFile(t *testing.T) {
+	t.Run("prefers NOTICE over NOTICE.txt", func(t *testing.T) {
+		dir := t.TempDir()
+		writeFile(t, filepath.Join(dir, "NOTICE"), "n")
+		writeFile(t, filepath.Join(dir, "NOTICE.txt"), "nt")
+		want := filepath.Join(dir, "NOTICE")
+		if got := findNoticeFile(dir); got != want {
+			t.Errorf("findNoticeFile() = %q, want %q", got, want)
+		}
+	})
+
+	t.Run("finds notice.md case-insensitively", func(t *testing.T) {
+		dir := t.TempDir()
+		writeFile(t, filepath.Join(dir, "notice.md"), "nm")
+		want := filepath.Join(dir, "notice.md")
+		if got := findNoticeFile(dir); got != want {
+			t.Errorf("findNoticeFile() = %q, want %q", got, want)
+		}
+	})
+
+	t.Run("ignores directories named NOTICE", func(t *testing.T) {
+		dir := t.TempDir()
+		if err := os.Mkdir(filepath.Join(dir, "NOTICE"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if got := findNoticeFile(dir); got != "" {
+			t.Errorf("findNoticeFile() = %q, want empty string", got)
+		}
+	})
+}

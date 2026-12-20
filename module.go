@@ -33,6 +33,8 @@ func FindModuleRoot(path string) (root string, err error) {
 	return "", errGoModNotFound
 }
 
+var errNoModuleDirective = errors.New("no module directive found, unable to find module path")
+
 // FindModulePath finds the package path to the module containing path.
 // This works by finding the path to 'go.mod', starting recursively at path.
 //
@@ -50,6 +52,9 @@ func FindModulePath(path string) (pkg string, err error) {
 	f, err := modfile.ParseLax(path, bytes, nil)
 	if err != nil {
 		return "", err
+	}
+	if f.Module == nil {
+		return "", errNoModuleDirective
 	}
 	return f.Module.Mod.Path, nil
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"go/format"
+	"go/token"
 )
 
 // spellchecker: words gofmt
@@ -37,6 +38,12 @@ type Options struct {
 func Format(ctx context.Context, options Options) (string, error) {
 	if err := ctx.Err(); err != nil {
 		return "", err
+	}
+	if !token.IsIdentifier(options.OutPackage) || token.IsKeyword(options.OutPackage) {
+		return "", fmt.Errorf("invalid package name %q", options.OutPackage)
+	}
+	if !token.IsIdentifier(options.DeclarationName) || token.IsKeyword(options.DeclarationName) {
+		return "", fmt.Errorf("invalid declaration name %q", options.DeclarationName)
 	}
 	libs, err := find(ctx, options)
 	if err != nil {

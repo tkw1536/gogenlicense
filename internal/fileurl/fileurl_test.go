@@ -30,6 +30,16 @@ func TestFileURLNilLibrary(t *testing.T) {
 	}
 }
 
+func TestFileURLNilClient(t *testing.T) {
+	_, err := fileurl.FileURL(nil, t.Context(), nil, "")
+	if err == nil {
+		t.Fatal("expected error for nil *licenses.Library, got nil")
+	}
+	if !strings.Contains(err.Error(), "library is nil") {
+		t.Errorf("unexpected error message: %v", err)
+	}
+}
+
 func TestFileURLUsesInjectedClient(t *testing.T) {
 	var called bool
 	var requestedURL string
