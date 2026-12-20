@@ -5,7 +5,7 @@
 gogenlicense finds and formats package licenses for use in go programs.
 It is intended to comply with license requirements, but has not been vetted by a lawyer.
 
-Concretely this package generates go code that contains a single string variable which includes all legal notices.
+Concretely this package generates go code that contains a single string constant which includes all legal notices.
 It also generates appropriate comments for godoc.
 
 ## Quickstart
@@ -47,24 +47,26 @@ The legal flag is implemented in the main package.
 ## Usage
 
 ```
-gogenlicense [-legal] [-help] [-o FILE] [-p PACKAGE] [-n NAME] [-skip-no-license] [-m] [MODULE [MODULE...]]
+gogenlicense [-legal] [-help] [-o FILE] [-p PACKAGE] [-n NAME] [-include-tests] [-skip-no-license] [-skip-notices] [-m] [MODULE [MODULE...]]
 -legal
   Print legal notices and exit.
 -help
   Print a usage message and exit.
 -p PACKAGE
   Package name of go source code file to generate.
-  Defaults to the 'GOPACKAGE' environment variable, or to 'notices' if unset.
+  Defaults to the 'GOPACKAGE' environment variable, or to 'legal' if unset.
 -n string
   Name of declaration to generate (default 'Notices')
 -include-tests
   Include test dependencies.
 -skip-no-license
   Ignore modules with no license.
+-skip-notices
+  Do not include notice files in output.
 -o filename
   Path to write output to.
   Defaults to appending a suffix '_notices' to the source file pointed to by the 'GOFILE' environment variable.
-  If 'GOFILE' is not provided, uses the filename 'notices.go'.
+  If 'GOFILE' is not provided, uses the filename 'legal.go'.
 MODULE
   Import path of module to scan for module dependencies.
 -m
@@ -74,7 +76,7 @@ MODULE
 ## Acknowledgements
 
 This package was inspired by the https://classic.yarnpkg.com/lang/en/docs/cli/licenses/#toc-yarn-licenses-generate-disclaimer command.
-Internally the command relies on the excellent https://github.com/google/go-licenses package.
+Internally the command relies on https://github.com/google/licenseclassifier (v2) for license classification.
 See also the [legal subpackage](./legal/docs_notices.go) for full licenses of used packages.
 
 ## Changelog

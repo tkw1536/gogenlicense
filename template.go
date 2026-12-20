@@ -29,20 +29,20 @@ func generate(libraries []Library, opts Options) (string, error) {
 	if err := templates.ExecuteTemplate(&buffer, "notices.txt.tpl", fmtContext); err != nil {
 		return "", fmt.Errorf("failed to execute 'notices.txt.tpl': %w", err)
 	}
-	fmtContext.NoticeString = buffer.String()
+	fmtContext.NoticeString = normalizeNewlines(buffer.String())
 
 	buffer.Reset()
 	if err := templates.ExecuteTemplate(&buffer, "doc.txt.tpl", fmtContext); err != nil {
 		return "", fmt.Errorf("failed to execute 'doc.txt.tpl': %w", err)
 	}
-	fmtContext.DocString = buffer.String()
+	fmtContext.DocString = normalizeNewlines(buffer.String())
 
 	buffer.Reset()
 	if err := templates.ExecuteTemplate(&buffer, "notices.go.tpl", fmtContext); err != nil {
 		return "", fmt.Errorf("failed to execute 'notices.go.tpl': %w", err)
 	}
 
-	return buffer.String(), nil
+	return normalizeNewlines(buffer.String()), nil
 }
 
 //go:embed resources/*.tpl
@@ -52,7 +52,7 @@ var templates = template.Must(template.New("").Funcs(template.FuncMap{
 	// prefix removes trailing newlines.
 	"prefix": func(s, prefix string) (string, error) {
 		buffer := &bytes.Buffer{}
-		for l := range strings.SplitSeq(s, "\n") {
+		for l := range strings.SplitSeq(normalizeNewlines(s), "\n") {
 			buffer.WriteString(prefix)
 			buffer.WriteString(l)
 			buffer.WriteString("\n")

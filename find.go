@@ -10,16 +10,13 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-	"os"
 	"path"
-	"path/filepath"
 	"slices"
 	"sort"
 	"strings"
 	"time"
 
-	"github.com/google/go-licenses/v2/licenses"
-	"go.tkw01536.de/gogenlicense/internal/fileurl"
+	"go.tkw01536.de/gogenlicense/internal/licenses"
 )
 
 // Library is an internal representation of a library
@@ -47,26 +44,14 @@ var goStandardLibrary = Library{
 	LibraryURL:  "https://golang.org/LICENSE",
 }
 
-// Some of the code below has been adapted from the 'save' and 'csv' commands of the github.com/google/go-licenses/licenses package.
-// It implements the same functionality as the original commands, however it does not output to the command line
-// but into a string that is further processed.
-//
-// For a copy of the license, see legal/notices.go.
-
 // find finds licenses according to options
 func find(ctx context.Context, options Options) ([]Library, error) {
-
-	classifier, err := licenses.NewClassifier()
-	if err != nil {
-		return nil, fmt.Errorf("unable to create classifier: %w", err)
-	}
-
 	paths := make([]string, len(options.ModulePaths))
 	for idx, modPath := range options.ModulePaths {
 		paths[idx] = path.Join(modPath, "...")
 	}
 
-	libs, err := licenses.Libraries(ctx, classifier, options.IncludeTests, nil, paths...)
+	libs, err := licenses.Discover(ctx, paths, options.IncludeTests)
 	if err != nil {
 		return nil, fmt.Errorf("unable to find libraries: %w", err)
 	}
@@ -79,39 +64,28 @@ func find(ctx context.Context, options Options) ([]Library, error) {
 
 	for _, lib := range libs {
 		if err := ctx.Err(); err != nil {
-			return nil, fmt.Errorf("context cancelled: %v", err)
+			return nil, fmt.Errorf("context cancelled: %w", err)
 		}
 
-		name := lib.Name()
+		name := lib.Path
 
 		// do not include the 'root' paths inside the output
 		if !options.IncludeRoots && slices.Contains(options.ModulePaths, name) {
 			continue
 		}
 
-		// do not include anything where the license file is a .go file.
-		// That's a potential bug in "github.com/google/go-licenses/licenses".
-		if strings.EqualFold(filepath.Ext(lib.LicenseFile), ".go") {
-			continue
-		}
-
-		licenses := lib.Licenses
-		if len(licenses) == 0 {
+		matches := lib.Licenses
+		if len(matches) == 0 {
 			if options.SkipNoLicense {
 				continue
 			}
 			return nil, fmt.Errorf("license classifier returned no licenses for %q", name)
 		}
-		if len(licenses) > 1 {
-			log.Printf("warning: multiple licenses detected for %q, using %q", name, licenses[0].Name)
+		if len(matches) > 1 {
+			log.Printf("warning: multiple licenses detected for %q, using %q", name, matches[0].Name)
 		}
 
-		licenseText, err := os.ReadFile(lib.LicenseFile)
-		if err != nil {
-			return nil, fmt.Errorf("unable to read license file %q: %w", lib.LicenseFile, err)
-		}
-
-		url, err := fileurl.FileURL(lib, ctx, cl, lib.LicenseFile)
+		url, err := licenses.FileURL(ctx, cl, lib, lib.LicenseFile)
 		if err != nil {
 			log.Printf("warning: unable to determine license URL for %q: %v", name, err)
 		}
@@ -120,23 +94,18 @@ func find(ctx context.Context, options Options) ([]Library, error) {
 			Path:  name,
 			Title: fmt.Sprintf("Module %s", name),
 
-			LicenseName: licenses[0].Name,
+			LicenseName: matches[0].Name,
 			LibraryURL:  url,
-			LicenseText: normalizeNewlines(string(licenseText)),
+			LicenseText: normalizeNewlines(lib.LicenseText),
 		}
 
-		if !options.SkipNotices {
-			if noticeFile := findNoticeFile(filepath.Dir(lib.LicenseFile)); noticeFile != "" && noticeFile != lib.LicenseFile {
-				noticeText, err := os.ReadFile(noticeFile)
-				if err == nil {
-					library.NoticeText = normalizeNewlines(string(noticeText))
-					noticeURL, urlErr := fileurl.FileURL(lib, ctx, cl, noticeFile)
-					if urlErr != nil {
-						log.Printf("warning: unable to determine notice URL for %q: %v", name, urlErr)
-					}
-					library.NoticeURL = noticeURL
-				}
+		if !options.SkipNotices && lib.NoticeFile != "" {
+			library.NoticeText = normalizeNewlines(lib.NoticeText)
+			noticeURL, urlErr := licenses.FileURL(ctx, cl, lib, lib.NoticeFile)
+			if urlErr != nil {
+				log.Printf("warning: unable to determine notice URL for %q: %v", name, urlErr)
 			}
+			library.NoticeURL = noticeURL
 		}
 
 		libraries = append(libraries, library)
@@ -150,25 +119,9 @@ func find(ctx context.Context, options Options) ([]Library, error) {
 	return append([]Library{goStandardLibrary}, libraries...), nil
 }
 
-func normalizeNewlines(s string) string {
-	return strings.ReplaceAll(s, "\r\n", "\n")
-}
+var newlineReplacer = strings.NewReplacer("\r\n", "\n", "\r", "\n")
 
-// findNoticeFile looks for a NOTICE, NOTICE.txt, or NOTICE.md file (case-insensitive) in dir.
-func findNoticeFile(dir string) string {
-	entries, err := os.ReadDir(dir)
-	if err != nil {
-		return ""
-	}
-	for _, preferred := range []string{"notice", "notice.txt", "notice.md"} {
-		for _, entry := range entries {
-			if entry.IsDir() {
-				continue
-			}
-			if strings.EqualFold(entry.Name(), preferred) {
-				return filepath.Join(dir, entry.Name())
-			}
-		}
-	}
-	return ""
+// normalizeNewlines converts CRLF and bare CR line endings to LF.
+func normalizeNewlines(s string) string {
+	return newlineReplacer.Replace(s)
 }

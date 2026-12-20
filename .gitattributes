@@ -1,0 +1,3 @@
+*.go text eol=lf
+resources/* text eol=lf
+testdata/*.golden text eol=lf
