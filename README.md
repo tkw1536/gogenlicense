@@ -81,6 +81,12 @@ See also the [legal subpackage](./legal/docs_notices.go) for full licenses of us
 
 ## Changelog
 
+### Version 2.0.0 (Release [Dec 20 2026](https://github.com/tkw1536/gogenlicense/releases/tag/v2.0.0))
+
+- move CLI to module root (`go.tkw01536.de/gogenlicense/v2`) and library code to `internal/`
+- replace `go-licenses/v2` with `licenseclassifier/v2` and add tests/stability fixes
+- internal improvements and bugfixes
+
 ### Version 1.9.0 (Release [Aug 23 2026](https://github.com/tkw1536/gogenlicense/releases/tag/v1.9.0))
 
 - update to go1.27
