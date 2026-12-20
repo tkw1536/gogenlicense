@@ -1,7 +1,6 @@
 package fileurl_test
 
 import (
-	"context"
 	"io"
 	"net/http"
 	"path/filepath"
@@ -22,7 +21,7 @@ func (f roundTripFunc) RoundTrip(req *http.Request) (*http.Response, error) {
 }
 
 func TestFileURLNilLibrary(t *testing.T) {
-	_, err := fileurl.FileURL(nil, context.Background(), &http.Client{}, "")
+	_, err := fileurl.FileURL(nil, t.Context(), &http.Client{}, "")
 	if err == nil {
 		t.Fatal("expected error for nil *licenses.Library, got nil")
 	}
@@ -69,7 +68,7 @@ func TestFileURLUsesInjectedClient(t *testing.T) {
 	}
 	reflect.NewAt(modField.Type(), modField.Addr().UnsafePointer()).Elem().Set(reflect.ValueOf(modPtr))
 
-	got, err := fileurl.FileURL(lib, context.Background(), client, lib.LicenseFile)
+	got, err := fileurl.FileURL(lib, t.Context(), client, lib.LicenseFile)
 	if !called {
 		t.Fatal("expected injected http.Client transport to be called, but it was not")
 	}

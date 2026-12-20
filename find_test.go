@@ -1,7 +1,6 @@
 package gogenlicense
 
 import (
-	"context"
 	"os"
 	"path/filepath"
 	"slices"
@@ -127,7 +126,7 @@ func TestFindOptionsAndOrdering(t *testing.T) {
 	t.Chdir(appDir)
 
 	t.Run("default excludes root and test deps and includes notice", func(t *testing.T) {
-		libs, err := find(context.Background(), Options{
+		libs, err := find(t.Context(), Options{
 			ModulePaths: []string{"example.com/app"},
 		})
 		if err != nil {
@@ -153,7 +152,7 @@ func TestFindOptionsAndOrdering(t *testing.T) {
 	})
 
 	t.Run("IncludeRoots includes scanned module", func(t *testing.T) {
-		libs, err := find(context.Background(), Options{
+		libs, err := find(t.Context(), Options{
 			ModulePaths:  []string{"example.com/app"},
 			IncludeRoots: true,
 		})
@@ -168,7 +167,7 @@ func TestFindOptionsAndOrdering(t *testing.T) {
 	})
 
 	t.Run("IncludeTests includes test-only dependencies", func(t *testing.T) {
-		libs, err := find(context.Background(), Options{
+		libs, err := find(t.Context(), Options{
 			ModulePaths:  []string{"example.com/app"},
 			IncludeTests: true,
 		})
@@ -183,7 +182,7 @@ func TestFindOptionsAndOrdering(t *testing.T) {
 	})
 
 	t.Run("SkipNotices omits notice text", func(t *testing.T) {
-		libs, err := find(context.Background(), Options{
+		libs, err := find(t.Context(), Options{
 			ModulePaths: []string{"example.com/app"},
 			SkipNotices: true,
 		})
@@ -207,7 +206,7 @@ func TestFindSkipNoLicense(t *testing.T) {
 	t.Chdir(appDir)
 
 	t.Run("errors when SkipNoLicense is false", func(t *testing.T) {
-		_, err := find(context.Background(), Options{
+		_, err := find(t.Context(), Options{
 			ModulePaths:   []string{"example.com/app"},
 			SkipNoLicense: false,
 		})
@@ -220,7 +219,7 @@ func TestFindSkipNoLicense(t *testing.T) {
 	})
 
 	t.Run("skips module when SkipNoLicense is true", func(t *testing.T) {
-		libs, err := find(context.Background(), Options{
+		libs, err := find(t.Context(), Options{
 			ModulePaths:   []string{"example.com/app"},
 			SkipNoLicense: true,
 		})

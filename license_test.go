@@ -13,7 +13,7 @@ import (
 )
 
 func TestFormatCanceledContext(t *testing.T) {
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
 
 	res, err := gogenlicense.Format(ctx, gogenlicense.Options{
@@ -48,11 +48,11 @@ func TestFormatDeterministicAndCompilable(t *testing.T) {
 		DeclarationName: "AllNotices",
 	}
 
-	out1, err := gogenlicense.Format(context.Background(), opts)
+	out1, err := gogenlicense.Format(t.Context(), opts)
 	if err != nil {
 		t.Fatalf("first Format() error: %v", err)
 	}
-	out2, err := gogenlicense.Format(context.Background(), opts)
+	out2, err := gogenlicense.Format(t.Context(), opts)
 	if err != nil {
 		t.Fatalf("second Format() error: %v", err)
 	}
