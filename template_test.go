@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"go.tkw01536.de/gogenlicense/internal/licenses"
 )
 
 // spellchecker: words gogenlicense godoc asheading gofmt
@@ -132,7 +134,7 @@ func TestTemplateAsHeading(t *testing.T) {
 func TestGenerateGolden(t *testing.T) {
 	tests := []struct {
 		name      string
-		libraries []Library
+		libraries []library
 		opts      Options
 	}{
 		{
@@ -141,21 +143,25 @@ func TestGenerateGolden(t *testing.T) {
 				OutPackage:      "legal",
 				DeclarationName: "Notices",
 			},
-			libraries: []Library{
+			libraries: []library{
 				{
-					Path:        "",
+					Library: licenses.Library{
+						Path:        "",
+						LicenseText: "Copyright Go Authors.\nAll rights reserved.",
+					},
 					Title:       "Go Standard Library",
 					LicenseName: "BSD-3-Clause",
-					LicenseText: "Copyright Go Authors.\nAll rights reserved.",
 					LibraryURL:  "https://golang.org/LICENSE",
 				},
 				{
-					Path:        "example.com/alpha",
+					Library: licenses.Library{
+						Path:        "example.com/alpha",
+						LicenseText: "Licensed under Apache 2.0.\nQuotes: \"hi\" `raw` \\slash",
+						NoticeText:  "Alpha NOTICE content.\nSecond line.",
+					},
 					Title:       "Module example.com/alpha",
 					LicenseName: "Apache-2.0",
-					LicenseText: "Licensed under Apache 2.0.\nQuotes: \"hi\" `raw` \\slash",
 					LibraryURL:  "https://example.com/alpha/blob/v1.0.0/LICENSE",
-					NoticeText:  "Alpha NOTICE content.\nSecond line.",
 					NoticeURL:   "https://example.com/alpha/blob/v1.0.0/NOTICE",
 				},
 			},
@@ -166,12 +172,14 @@ func TestGenerateGolden(t *testing.T) {
 				OutPackage:      "custompkg",
 				DeclarationName: "CustomNotices",
 			},
-			libraries: []Library{
+			libraries: []library{
 				{
-					Path:        "example.com/nourl",
+					Library: licenses.Library{
+						Path:        "example.com/nourl",
+						LicenseText: "MIT License text without URL.",
+					},
 					Title:       "Module example.com/nourl",
 					LicenseName: "MIT",
-					LicenseText: "MIT License text without URL.",
 					LibraryURL:  "",
 				},
 			},
@@ -222,12 +230,14 @@ func TestGenerateGolden(t *testing.T) {
 }
 
 func TestGenerateDocIncludesTextWhenURLIsEmpty(t *testing.T) {
-	libs := []Library{
+	libs := []library{
 		{
-			Path:        "example.com/nourl",
+			Library: licenses.Library{
+				Path:        "example.com/nourl",
+				LicenseText: "UNIQUE_MIT_TEXT",
+			},
 			Title:       "Module example.com/nourl",
 			LicenseName: "MIT",
-			LicenseText: "UNIQUE_MIT_TEXT",
 			LibraryURL:  "",
 		},
 	}
@@ -243,5 +253,26 @@ func TestGenerateDocIncludesTextWhenURLIsEmpty(t *testing.T) {
 	docPart := src[:constIdx]
 	if !strings.Contains(docPart, "UNIQUE_MIT_TEXT") {
 		t.Errorf("expected UNIQUE_MIT_TEXT in doc comment even when LibraryURL is empty")
+	}
+}
+
+func TestNormalizeNewlines(t *testing.T) {
+	tests := []struct {
+		name  string
+		input string
+		want  string
+	}{
+		{name: "LF unchanged", input: "a\nb\n", want: "a\nb\n"},
+		{name: "CRLF to LF", input: "a\r\nb\r\n", want: "a\nb\n"},
+		{name: "bare CR to LF", input: "a\rb\r", want: "a\nb\n"},
+		{name: "mixed line endings", input: "a\r\nb\rc\nd\r\r\n", want: "a\nb\nc\nd\n\n"},
+		{name: "empty string", input: "", want: ""},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := normalizeNewlines(tc.input); got != tc.want {
+				t.Errorf("normalizeNewlines(%q) = %q, want %q", tc.input, got, tc.want)
+			}
+		})
 	}
 }

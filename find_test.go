@@ -113,7 +113,7 @@ func createFixtureWorkspace(t *testing.T, fopts fixtureOpts) (appDir string) {
 	return appDir
 }
 
-func libPaths(libs []Library) []string {
+func libPaths(libs []library) []string {
 	out := make([]string, len(libs))
 	for i, lib := range libs {
 		out[i] = lib.Path
@@ -232,25 +232,4 @@ func TestFindSkipNoLicense(t *testing.T) {
 			t.Fatalf("paths = %v, want %v", got, wantPaths)
 		}
 	})
-}
-
-func TestNormalizeNewlines(t *testing.T) {
-	tests := []struct {
-		name  string
-		input string
-		want  string
-	}{
-		{name: "LF unchanged", input: "a\nb\n", want: "a\nb\n"},
-		{name: "CRLF to LF", input: "a\r\nb\r\n", want: "a\nb\n"},
-		{name: "bare CR to LF", input: "a\rb\r", want: "a\nb\n"},
-		{name: "mixed line endings", input: "a\r\nb\rc\nd\r\r\n", want: "a\nb\nc\nd\n\n"},
-		{name: "empty string", input: "", want: ""},
-	}
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			if got := normalizeNewlines(tc.input); got != tc.want {
-				t.Errorf("normalizeNewlines(%q) = %q, want %q", tc.input, got, tc.want)
-			}
-		})
-	}
 }

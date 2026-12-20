@@ -13,39 +13,38 @@ import (
 	"path"
 	"slices"
 	"sort"
-	"strings"
 	"time"
 
 	"go.tkw01536.de/gogenlicense/internal/licenses"
 )
 
-// Library is an internal representation of a library
-type Library struct {
-	Path  string
+// library wraps a discovered licenses.Library with formatted display metadata.
+type library struct {
+	licenses.Library
+
 	Title string // like path, but with "Module" prefix
 
 	LicenseName string
-	LicenseText string
 	LibraryURL  string
-
-	NoticeText string
-	NoticeURL  string
+	NoticeURL   string
 }
 
 //go:embed resources/stdlib-license.txt
 var goStdLibLicense string
 
 // goStandardLibrary is the Go Standard Library
-var goStandardLibrary = Library{
-	Path:        "",
+var goStandardLibrary = library{
+	Library: licenses.Library{
+		Path:        "",
+		LicenseText: goStdLibLicense,
+	},
 	Title:       "Go Standard Library",
 	LicenseName: "BSD-3-Clause",
-	LicenseText: goStdLibLicense,
 	LibraryURL:  "https://golang.org/LICENSE",
 }
 
 // find finds licenses according to options
-func find(ctx context.Context, options Options) ([]Library, error) {
+func find(ctx context.Context, options Options) ([]library, error) {
 	paths := make([]string, len(options.ModulePaths))
 	for idx, modPath := range options.ModulePaths {
 		paths[idx] = path.Join(modPath, "...")
@@ -56,7 +55,7 @@ func find(ctx context.Context, options Options) ([]Library, error) {
 		return nil, fmt.Errorf("unable to find libraries: %w", err)
 	}
 
-	libraries := make([]Library, 0, len(libs))
+	libraries := make([]library, 0, len(libs))
 
 	cl := &http.Client{
 		Timeout: time.Minute,
@@ -90,25 +89,25 @@ func find(ctx context.Context, options Options) ([]Library, error) {
 			log.Printf("warning: unable to determine license URL for %q: %v", name, err)
 		}
 
-		library := Library{
-			Path:  name,
-			Title: fmt.Sprintf("Module %s", name),
-
+		libEntry := library{
+			Library:     lib,
+			Title:       fmt.Sprintf("Module %s", name),
 			LicenseName: matches[0].Name,
 			LibraryURL:  url,
-			LicenseText: normalizeNewlines(lib.LicenseText),
 		}
 
-		if !options.SkipNotices && lib.NoticeFile != "" {
-			library.NoticeText = normalizeNewlines(lib.NoticeText)
+		if options.SkipNotices {
+			libEntry.NoticeFile = ""
+			libEntry.NoticeText = ""
+		} else if lib.NoticeFile != "" {
 			noticeURL, urlErr := licenses.FileURL(ctx, cl, lib, lib.NoticeFile)
 			if urlErr != nil {
 				log.Printf("warning: unable to determine notice URL for %q: %v", name, urlErr)
 			}
-			library.NoticeURL = noticeURL
+			libEntry.NoticeURL = noticeURL
 		}
 
-		libraries = append(libraries, library)
+		libraries = append(libraries, libEntry)
 	}
 
 	// sort libraries
@@ -116,12 +115,5 @@ func find(ctx context.Context, options Options) ([]Library, error) {
 		return libraries[i].Path > libraries[j].Path
 	})
 
-	return append([]Library{goStandardLibrary}, libraries...), nil
-}
-
-var newlineReplacer = strings.NewReplacer("\r\n", "\n", "\r", "\n")
-
-// normalizeNewlines converts CRLF and bare CR line endings to LF.
-func normalizeNewlines(s string) string {
-	return newlineReplacer.Replace(s)
+	return append([]library{goStandardLibrary}, libraries...), nil
 }

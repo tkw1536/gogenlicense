@@ -12,11 +12,11 @@ import (
 // spellchecker: words gocode asheading gogenlicense godoc
 
 // generate generates gocode with the provided library and options.
-func generate(libraries []Library, opts Options) (string, error) {
+func generate(libraries []library, opts Options) (string, error) {
 	fmtContext := struct {
 		Options
 
-		Libraries []Library
+		Libraries []library
 
 		NoticeString string
 		DocString    string
@@ -81,3 +81,10 @@ var templates = template.Must(template.New("").Funcs(template.FuncMap{
 		return buffer.String(), nil
 	},
 }).ParseFS(templateFS, "resources/*.tpl"))
+
+var newlineReplacer = strings.NewReplacer("\r\n", "\n", "\r", "\n")
+
+// normalizeNewlines converts CRLF and bare CR line endings to LF.
+func normalizeNewlines(s string) string {
+	return newlineReplacer.Replace(s)
+}
