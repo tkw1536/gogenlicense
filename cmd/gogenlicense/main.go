@@ -69,135 +69,168 @@ package main
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"log"
 	"os"
 	"os/signal"
 	"path/filepath"
 	"strings"
 
-	"github.com/golang/glog"
 	"go.tkw01536.de/gogenlicense"
 	"go.tkw01536.de/gogenlicense/legal"
 )
 
 func main() {
-	parseFlags()
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer stop()
 
-	result, err := gogenlicense.Format(globalContext, gogenlicense.Options{
-		ModulePaths: argImportPaths,
-
-		IncludeTests: flagIncludeTests,
-
-		OutPackage:      flagOutPackage,
-		DeclarationName: flagDeclarationName,
-		SkipNoLicense:   flagSkipNoLicense,
-		SkipNotices:     flagSkipNotices,
-	})
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	err = os.WriteFile(flagOutFile, []byte(result), 0o644)
-	if err != nil {
+	if err := run(ctx, os.Args[1:], os.Getenv, os.Getwd, os.Stdout, os.Stderr); err != nil {
 		log.Fatal(err)
 	}
 }
 
-//
-// Arguments & Defaults
-//
+type config struct {
+	showLegal       bool
+	outFile         string
+	outPackage      string
+	declarationName string
+	includeTests    bool
+	skipNoLicense   bool
+	skipNotices     bool
+	modulePaths     []string
+}
 
-var argImportPaths []string
-var flagIncludeTests bool
-var flagOutFile string
-var flagOutPackage string
-var flagDeclarationName string
-var flagModule bool
-var flagSkipNoLicense bool
-var flagSkipNotices bool
+func run(ctx context.Context, args []string, getenv func(string) string, getwd func() (string, error), stdout, stderr io.Writer) error {
+	cfg, err := parseFlags(args, getenv, getwd, stderr)
+	if err != nil {
+		return err
+	}
 
-func parseFlags() {
-	// HACK HACK HACK: remove glog flags by re-initializing the flagset
-	flag.CommandLine = flag.NewFlagSet(os.Args[0], flag.ExitOnError)
+	if cfg.showLegal {
+		fmt.Fprintln(stdout, "This executable contains code from several different go packages. ")
+		fmt.Fprintln(stdout, "Some of these packages require licensing information to be made available to the end user. ")
+		fmt.Fprint(stdout, legal.Notices)
+		return nil
+	}
 
-	var legalFlag bool
-	flag.BoolVar(&legalFlag, "legal", legalFlag, "print legal notices and exit")
-	defer func() {
-		if legalFlag {
-			fmt.Println("This executable contains code from several different go packages. ")
-			fmt.Println("Some of these packages require licensing information to be made available to the end user. ")
-			fmt.Print(legal.Notices)
-			os.Exit(0)
-		}
-	}()
+	if len(cfg.modulePaths) == 0 {
+		return errors.New("no module paths specified; pass -m or one or more MODULE arguments")
+	}
 
-	flag.StringVar(&flagOutPackage, "p", flagOutPackage, "name of package to generate go file for (default '$GOPACKAGE' environment variable or 'legal')")
-	defer func() {
-		if flagOutPackage != "" {
-			return
-		}
-		flagOutPackage = os.Getenv("GOPACKAGE")
-		if flagOutPackage == "" {
-			flagOutPackage = "legal"
-		}
-	}()
+	result, err := gogenlicense.Format(ctx, gogenlicense.Options{
+		ModulePaths: cfg.modulePaths,
 
-	flag.StringVar(&flagDeclarationName, "n", flagDeclarationName, "Name of declaration to generate (default 'Notices')")
-	defer func() {
-		if flagDeclarationName != "" {
-			return
-		}
-		flagDeclarationName = "Notices"
-	}()
+		IncludeTests: cfg.includeTests,
 
+		OutPackage:      cfg.outPackage,
+		DeclarationName: cfg.declarationName,
+		SkipNoLicense:   cfg.skipNoLicense,
+		SkipNotices:     cfg.skipNotices,
+	})
+	if err != nil {
+		return err
+	}
+
+	return writeFileAtomic(cfg.outFile, []byte(result), 0o644)
+}
+
+func parseFlags(args []string, getenv func(string) string, getwd func() (string, error), stderr io.Writer) (config, error) {
+	fs := flag.NewFlagSet("gogenlicense", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+
+	var cfg config
 	var legacyOutFile string
-	flag.StringVar(&flagOutFile, "o", flagOutFile, "file to write output to (default '${basename($GOFILE)}_notices.go' or 'legal.go')")
-	flag.StringVar(&legacyOutFile, "d", legacyOutFile, "legacy alias for -o")
-	defer func() {
-		if legacyOutFile != "" && flagOutFile == "" {
-			flagOutFile = legacyOutFile
-		}
-		if flagOutFile != "" {
-			return
-		}
-		envInFile := os.Getenv("GOFILE")
-		if envInFile != "" {
-			flagOutFile = strings.TrimSuffix(envInFile, filepath.Ext(envInFile)) + "_notices.go"
-			return
-		}
-		flagOutFile = "legal.go"
-	}()
+	var flagModule bool
 
-	flag.BoolVar(&flagIncludeTests, "include-tests", flagIncludeTests, "include test dependencies")
+	fs.BoolVar(&cfg.showLegal, "legal", false, "print legal notices and exit")
+	fs.StringVar(&cfg.outPackage, "p", "", "name of package to generate go file for (default '$GOPACKAGE' environment variable or 'legal')")
+	fs.StringVar(&cfg.declarationName, "n", "", "Name of declaration to generate (default 'Notices')")
+	fs.StringVar(&cfg.outFile, "o", "", "file to write output to (default '${basename($GOFILE)}_notices.go' or 'legal.go')")
+	fs.StringVar(&legacyOutFile, "d", "", "legacy alias for -o")
+	fs.BoolVar(&cfg.includeTests, "include-tests", false, "include test dependencies")
+	fs.BoolVar(&cfg.skipNoLicense, "skip-no-license", false, "ignore modules with no license")
+	fs.BoolVar(&cfg.skipNotices, "skip-notices", false, "do not include notice files in output")
+	fs.BoolVar(&flagModule, "m", false, "automatically use current 'go module' path as an import path")
 
-	flag.BoolVar(&flagSkipNoLicense, "skip-no-license", flagSkipNoLicense, "ignore modules with no license")
+	if err := fs.Parse(args); err != nil {
+		return config{}, err
+	}
 
-	flag.BoolVar(&flagSkipNotices, "skip-notices", flagSkipNotices, "do not include notice files in output")
+	if cfg.showLegal {
+		return cfg, nil
+	}
 
-	flag.BoolVar(&flagModule, "m", flagModule, "automatically use current 'go module' path as an import path")
-	defer func() {
-		if !flagModule {
-			return
+	if cfg.outPackage == "" {
+		cfg.outPackage = getenv("GOPACKAGE")
+		if cfg.outPackage == "" {
+			cfg.outPackage = "legal"
 		}
-		workdir, err := os.Getwd()
+	}
+
+	if cfg.declarationName == "" {
+		cfg.declarationName = "Notices"
+	}
+
+	if legacyOutFile != "" && cfg.outFile == "" {
+		cfg.outFile = legacyOutFile
+	}
+	if cfg.outFile == "" {
+		if envInFile := getenv("GOFILE"); envInFile != "" {
+			cfg.outFile = strings.TrimSuffix(envInFile, filepath.Ext(envInFile)) + "_notices.go"
+		} else {
+			cfg.outFile = "legal.go"
+		}
+	}
+
+	if flagModule {
+		workdir, err := getwd()
 		if err != nil {
-			glog.Fatal(err)
+			return config{}, err
 		}
 		name, err := gogenlicense.FindModulePath(workdir)
 		if err != nil {
-			glog.Fatal(err)
+			return config{}, err
 		}
-		argImportPaths = append(argImportPaths, name)
-	}()
+		cfg.modulePaths = append(cfg.modulePaths, name)
+	}
 
-	flag.Parse()
-	argImportPaths = append(argImportPaths, flag.Args()...)
+	cfg.modulePaths = append(cfg.modulePaths, fs.Args()...)
+	return cfg, nil
 }
 
-//
-// CTRL+C cancels a global context
-//
+// writeFileAtomic writes data to a temporary file in the same directory as path
+// and renames it into place so partial writes cannot corrupt existing output.
+func writeFileAtomic(path string, data []byte, perm os.FileMode) error {
+	dir := filepath.Dir(path)
+	tmp, err := os.CreateTemp(dir, ".gogenlicense-*.tmp")
+	if err != nil {
+		return err
+	}
+	tmpName := tmp.Name()
+	cleanup := true
+	defer func() {
+		if cleanup {
+			_ = os.Remove(tmpName)
+		}
+	}()
 
-var globalContext, _ = signal.NotifyContext(context.Background(), os.Interrupt)
+	if _, err := tmp.Write(data); err != nil {
+		_ = tmp.Close()
+		return err
+	}
+	if err := tmp.Chmod(perm); err != nil {
+		_ = tmp.Close()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	if err := os.Rename(tmpName, path); err != nil {
+		return err
+	}
+	cleanup = false
+	return nil
+}

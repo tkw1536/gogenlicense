@@ -3,7 +3,6 @@ module go.tkw01536.de/gogenlicense
 go 1.27.0
 
 require (
-	github.com/golang/glog v1.2.5
 	github.com/google/go-licenses/v2 v2.0.1
 	golang.org/x/mod v0.44.0
 )
