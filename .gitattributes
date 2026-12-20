@@ -1,3 +1,3 @@
 *.go text eol=lf
-resources/* text eol=lf
-testdata/*.golden text eol=lf
+internal/gogenlicense/resources/* text eol=lf
+internal/gogenlicense/testdata/*.golden text eol=lf

@@ -26,7 +26,7 @@
 //	}()
 //
 // For a more complete example, see the source code of this command.
-// The notices constant is implemented in the go.tkw01536.de/gogenlicense/legal subpackage.
+// The notices constant is implemented in the go.tkw01536.de/gogenlicense/v2/legal subpackage.
 // The legal flag is implemented in the main package.
 //
 // For usage of the go generate command, see https://golang.org/pkg/cmd/go/internal/generate/.
@@ -81,8 +81,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"go.tkw01536.de/gogenlicense"
-	"go.tkw01536.de/gogenlicense/legal"
+	"go.tkw01536.de/gogenlicense/v2/internal/gogenlicense"
+	"go.tkw01536.de/gogenlicense/v2/legal"
 )
 
 func main() {

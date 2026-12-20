@@ -13,7 +13,7 @@ It also generates appropriate comments for godoc.
 Install the command as a `go tool`:
 
 ```bash
-go get -tool go.tkw01536.de/gogenlicense/cmd/gogenlicense@latest
+go get -tool go.tkw01536.de/gogenlicense/v2@latest
 ```
 
 gogenlicense is most commonly invoked using a 'go:generate' comment like so:
@@ -40,8 +40,8 @@ defer func() {
 }()
 ```
 
-For a more complete example, see the source code of [the gogenlicense command](./cmd/gogenlicense/main.go).
-The notices constant is implemented in the [go.tkw01536.de/gogenlicense/legal](./legal/docs.go) subpackage.
+For a more complete example, see the source code of [the gogenlicense command](./main.go).
+The notices constant is implemented in the [go.tkw01536.de/gogenlicense/v2/legal](./legal/docs.go) subpackage.
 The legal flag is implemented in the main package.
 
 ## Usage

@@ -1,4 +1,4 @@
-module go.tkw01536.de/gogenlicense
+module go.tkw01536.de/gogenlicense/v2
 
 go 1.27.0
 
@@ -15,4 +15,4 @@ require (
 	golang.org/x/sync v0.25.0 // indirect
 )
 
-tool go.tkw01536.de/gogenlicense/cmd/gogenlicense
+tool go.tkw01536.de/gogenlicense/v2

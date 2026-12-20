@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.tkw01536.de/gogenlicense/internal/licenses"
+	"go.tkw01536.de/gogenlicense/v2/internal/licenses"
 )
 
 type roundTripFunc func(*http.Request) (*http.Response, error)

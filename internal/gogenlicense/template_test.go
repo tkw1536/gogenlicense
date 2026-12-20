@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.tkw01536.de/gogenlicense/internal/licenses"
+	"go.tkw01536.de/gogenlicense/v2/internal/licenses"
 )
 
 // spellchecker: words gogenlicense godoc asheading gofmt

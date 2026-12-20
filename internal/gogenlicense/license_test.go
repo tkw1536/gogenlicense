@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.tkw01536.de/gogenlicense"
+	"go.tkw01536.de/gogenlicense/v2/internal/gogenlicense"
 )
 
 func TestFormatCanceledContext(t *testing.T) {

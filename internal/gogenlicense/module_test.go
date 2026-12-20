@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.tkw01536.de/gogenlicense"
+	"go.tkw01536.de/gogenlicense/v2/internal/gogenlicense"
 )
 
 // spellchecker: words gogenlicense
@@ -25,7 +25,7 @@ func ExampleFindModulePath() {
 		panic(err)
 	}
 	fmt.Println(module)
-	// Output: go.tkw01536.de/gogenlicense
+	// Output: go.tkw01536.de/gogenlicense/v2
 }
 
 func TestFindModulePath(t *testing.T) {

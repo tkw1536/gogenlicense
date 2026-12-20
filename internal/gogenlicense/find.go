@@ -1,5 +1,5 @@
 // Package gogenlicense implements the gogenlicense command.
-// See go.tkw01536.de/gogenlicense/cmd/gogenlicense.
+// See go.tkw01536.de/gogenlicense/v2.
 package gogenlicense
 
 // spellchecker: words stdlib libraryurl findgit gogenlicense
@@ -15,7 +15,7 @@ import (
 	"sort"
 	"time"
 
-	"go.tkw01536.de/gogenlicense/internal/licenses"
+	"go.tkw01536.de/gogenlicense/v2/internal/licenses"
 )
 
 // library wraps a discovered licenses.Library with formatted display metadata.
