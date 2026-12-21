@@ -1,5 +1,7 @@
+//spellchecker:words gogenlicense
 package gogenlicense
 
+//spellchecker:words errors path filepath golang modfile
 import (
 	"errors"
 	"os"

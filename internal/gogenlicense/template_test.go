@@ -1,5 +1,7 @@
+//spellchecker:words gogenlicense
 package gogenlicense
 
+//spellchecker:words bytes flag parser token path filepath strings testing gogenlicense internal licenses
 import (
 	"bytes"
 	"flag"
@@ -12,8 +14,6 @@ import (
 
 	"go.tkw01536.de/gogenlicense/v2/internal/licenses"
 )
-
-// spellchecker: words gogenlicense godoc asheading gofmt
 
 var updateGolden = flag.Bool("update", false, "update golden test files")
 

@@ -1,5 +1,7 @@
+//spellchecker:words source
 package source_test
 
+//spellchecker:words http strings testing gogenlicense internal source
 import (
 	"io"
 	"net/http"

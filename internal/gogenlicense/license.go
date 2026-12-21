@@ -1,13 +1,13 @@
+//spellchecker:words gogenlicense
 package gogenlicense
 
+//spellchecker:words context format token
 import (
 	"context"
 	"fmt"
 	"go/format"
 	"go/token"
 )
-
-// spellchecker: words gofmt
 
 // Options are options for the Format function.
 type Options struct {

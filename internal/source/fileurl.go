@@ -1,5 +1,7 @@
+//spellchecker:words source
 package source
 
+//spellchecker:words context http path filepath strings
 import (
 	"context"
 	"fmt"

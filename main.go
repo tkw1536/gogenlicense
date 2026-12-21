@@ -69,10 +69,11 @@
 // This command was inspired by the https://classic.yarnpkg.com/lang/en/docs/cli/licenses/#toc-yarn-licenses-generate-disclaimer command.
 // Internally this command relies on https://github.com/google/licenseclassifier (v2) for license classification.
 // See also the legal subpackage for full licenses of used packages.
+//
+//spellchecker:words main
 package main
 
-// spellchecker: words quickstart gopackage gofile glog gofmt subpackage gogenlicense godoc workdir licenseclassifier
-
+//spellchecker:words context errors flag signal path filepath strings gogenlicense internal legal
 import (
 	"context"
 	"errors"

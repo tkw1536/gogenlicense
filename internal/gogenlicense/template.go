@@ -1,5 +1,7 @@
+//spellchecker:words gogenlicense
 package gogenlicense
 
+//spellchecker:words bytes embed strings text template unicode
 import (
 	"bytes"
 	"embed"
@@ -8,8 +10,6 @@ import (
 	"text/template"
 	"unicode"
 )
-
-// spellchecker: words gocode asheading gogenlicense godoc
 
 // generate generates gocode with the provided library and options.
 func generate(libraries []library, opts Options) (string, error) {

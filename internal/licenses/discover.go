@@ -1,7 +1,10 @@
 // Package licenses discovers Go module dependencies, locates their license and
 // notice files, and classifies licenses using github.com/google/licenseclassifier/v2.
+//
+//spellchecker:words licenses
 package licenses
 
+//spellchecker:words context path filepath slices sort strings github google licenseclassifier classifier assets golang tools packages
 import (
 	"context"
 	"fmt"

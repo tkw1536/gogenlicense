@@ -1,5 +1,7 @@
+//spellchecker:words source
 package source
 
+//spellchecker:words testing
 import (
 	"testing"
 )

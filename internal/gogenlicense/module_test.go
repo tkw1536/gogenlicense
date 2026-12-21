@@ -1,5 +1,7 @@
+//spellchecker:words gogenlicense
 package gogenlicense_test
 
+//spellchecker:words path filepath strings testing gogenlicense internal
 import (
 	"fmt"
 	"os"
@@ -9,8 +11,6 @@ import (
 
 	"go.tkw01536.de/gogenlicense/v2/internal/gogenlicense"
 )
-
-// spellchecker: words gogenlicense
 
 func ExampleFindModulePath() {
 	// get the current directory - module containing this example

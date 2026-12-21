@@ -1,5 +1,7 @@
+//spellchecker:words gogenlicense
 package gogenlicense_test
 
+//spellchecker:words context errors exec path filepath strings testing gogenlicense internal
 import (
 	"context"
 	"errors"

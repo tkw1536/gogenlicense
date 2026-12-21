@@ -1,7 +1,10 @@
 // Package source fetches and parses go-import and go-source HTML meta tags
 // for Go vanity import paths.
+//
+//spellchecker:words source
 package source
 
+//spellchecker:words context encoding errors http path strings
 import (
 	"context"
 	"encoding/xml"

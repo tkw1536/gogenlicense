@@ -1,5 +1,7 @@
+//spellchecker:words main
 package main
 
+//spellchecker:words bytes path filepath slices strings testing
 import (
 	"bytes"
 	"os"
@@ -8,8 +10,6 @@ import (
 	"strings"
 	"testing"
 )
-
-// spellchecker: words gogenlicense gopackage gofile
 
 func TestParseFlags(t *testing.T) {
 	t.Run("defaults without env vars", func(t *testing.T) {

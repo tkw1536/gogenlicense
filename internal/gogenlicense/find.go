@@ -1,9 +1,10 @@
 // Package gogenlicense implements the gogenlicense command.
 // See go.tkw01536.de/gogenlicense/v2.
+//
+//spellchecker:words gogenlicense
 package gogenlicense
 
-// spellchecker: words stdlib libraryurl findgit gogenlicense
-
+//spellchecker:words context embed http path slices sort time gogenlicense internal licenses source
 import (
 	"context"
 	_ "embed"

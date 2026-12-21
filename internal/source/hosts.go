@@ -1,5 +1,7 @@
+//spellchecker:words source
 package source
 
+//spellchecker:words strings golang module
 import (
 	"strings"
 

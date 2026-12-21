@@ -1,5 +1,7 @@
+//spellchecker:words licenses
 package licenses
 
+//spellchecker:words path filepath testing
 import (
 	"os"
 	"path/filepath"

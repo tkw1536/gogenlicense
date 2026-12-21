@@ -1,5 +1,7 @@
+//spellchecker:words gogenlicense
 package gogenlicense
 
+//spellchecker:words path filepath slices strings testing
 import (
 	"fmt"
 	"os"
@@ -8,8 +10,6 @@ import (
 	"strings"
 	"testing"
 )
-
-// spellchecker: words gogenlicense testonly nolicense
 
 const mitLicenseText = `MIT License
 
