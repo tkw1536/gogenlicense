@@ -92,6 +92,12 @@ See also the [legal subpackage](./legal/docs_notices.go) for full licenses of us
 
 ## Changelog
 
+### Version 2.2.0 (Released [Dec 21 2026](https://github.com/tkw1536/gogenlicense/releases/tag/v2.2.0))
+
+- accept unrecognized and multi-match `LICENSE` files by default, omitting the license name (`under the following terms`)
+- add `-require-known-license` and `-use-first-license` flags
+- separate missing `LICENSE` file errors from unrecognized `LICENSE` files
+
 ### Version 2.1.0 (Released [Dec 20 2026](https://github.com/tkw1536/gogenlicense/releases/tag/v2.1.0))
 
 - parse `go-import` and `go-source` meta tags with `encoding/xml` instead of regexes
@@ -185,4 +191,3 @@ See also the [legal subpackage](./legal/docs_notices.go) for full licenses of us
 
 - Initial release
 
-<!-- spellchecker: words gogenlicense godoc println gopackage gofile goroot  -->
