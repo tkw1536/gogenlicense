@@ -74,15 +74,26 @@ func find(ctx context.Context, options Options) ([]library, error) {
 			continue
 		}
 
-		matches := lib.Licenses
-		if len(matches) == 0 {
+		var licenseName string
+		switch {
+		case lib.LicenseFile == "":
 			if options.SkipNoLicense {
 				continue
 			}
+			return nil, fmt.Errorf("no license file found for %q", name)
+		case len(lib.Licenses) == 1:
+			licenseName = lib.Licenses[0].Name
+		case len(lib.Licenses) > 1:
+			if options.UseFirstLicense {
+				log.Printf("warning: multiple licenses detected for %q, using %q", name, lib.Licenses[0].Name)
+				licenseName = lib.Licenses[0].Name
+			} else {
+				log.Printf("warning: multiple licenses detected for %q, including license text without name", name)
+			}
+		case options.RequireKnownLicense:
 			return nil, fmt.Errorf("license classifier returned no licenses for %q", name)
-		}
-		if len(matches) > 1 {
-			log.Printf("warning: multiple licenses detected for %q, using %q", name, matches[0].Name)
+		default:
+			log.Printf("warning: unknown license for %q, including license text without name", name)
 		}
 
 		url, err := source.FileURL(ctx, cl, lib.Path, lib.Version, lib.Dir, lib.LicenseFile)
@@ -93,7 +104,7 @@ func find(ctx context.Context, options Options) ([]library, error) {
 		libEntry := library{
 			Library:     lib,
 			Title:       fmt.Sprintf("Module %s", name),
-			LicenseName: matches[0].Name,
+			LicenseName: licenseName,
 			LibraryURL:  url,
 		}
 

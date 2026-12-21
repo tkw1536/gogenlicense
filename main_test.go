@@ -62,6 +62,8 @@ func TestParseFlags(t *testing.T) {
 			"-n", "CustomVar",
 			"-include-tests",
 			"-skip-no-license",
+			"-require-known-license",
+			"-use-first-license",
 			"-skip-notices",
 			"example.com/a",
 			"example.com/b",
@@ -72,7 +74,7 @@ func TestParseFlags(t *testing.T) {
 		if cfg.outFile != "custom.go" || cfg.outPackage != "custompkg" || cfg.declarationName != "CustomVar" {
 			t.Errorf("unexpected output settings: %+v", cfg)
 		}
-		if !cfg.includeTests || !cfg.skipNoLicense || !cfg.skipNotices {
+		if !cfg.includeTests || !cfg.skipNoLicense || !cfg.requireKnownLicense || !cfg.useFirstLicense || !cfg.skipNotices {
 			t.Errorf("expected boolean flags to be true: %+v", cfg)
 		}
 		if !slices.Equal(cfg.modulePaths, []string{"example.com/a", "example.com/b"}) {

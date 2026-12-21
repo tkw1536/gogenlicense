@@ -35,7 +35,7 @@
 //
 // The full invocation of the command is as follows:
 //
-//		gogenlicense [-legal] [-help] [-o FILE] [-p PACKAGE] [-n NAME] [-include-tests] [-skip-no-license] [-skip-notices] [-m] [MODULE [MODULE...]]
+//		gogenlicense [-legal] [-help] [-o FILE] [-p PACKAGE] [-n NAME] [-include-tests] [-skip-no-license] [-require-known-license] [-use-first-license] [-skip-notices] [-m] [MODULE [MODULE...]]
 //		-legal
 //		  Print legal notices and exit.
 //		-help
@@ -49,6 +49,10 @@
 //	 	  Include test dependencies.
 //		-skip-no-license
 //		  Ignore modules with no license.
+//		-require-known-license
+//		  Fail if a module's LICENSE file cannot be classified.
+//		-use-first-license
+//		  Use the highest-confidence match when multiple licenses match a LICENSE file.
 //		-skip-notices
 //		  Do not include notice files in output.
 //		-o filename
@@ -95,14 +99,16 @@ func main() {
 }
 
 type config struct {
-	showLegal       bool
-	outFile         string
-	outPackage      string
-	declarationName string
-	includeTests    bool
-	skipNoLicense   bool
-	skipNotices     bool
-	modulePaths     []string
+	showLegal           bool
+	outFile             string
+	outPackage          string
+	declarationName     string
+	includeTests        bool
+	skipNoLicense       bool
+	requireKnownLicense bool
+	useFirstLicense     bool
+	skipNotices         bool
+	modulePaths         []string
 }
 
 func run(ctx context.Context, args []string, getenv func(string) string, getwd func() (string, error), stdout, stderr io.Writer) error {
@@ -127,10 +133,12 @@ func run(ctx context.Context, args []string, getenv func(string) string, getwd f
 
 		IncludeTests: cfg.includeTests,
 
-		OutPackage:      cfg.outPackage,
-		DeclarationName: cfg.declarationName,
-		SkipNoLicense:   cfg.skipNoLicense,
-		SkipNotices:     cfg.skipNotices,
+		OutPackage:          cfg.outPackage,
+		DeclarationName:     cfg.declarationName,
+		SkipNoLicense:       cfg.skipNoLicense,
+		RequireKnownLicense: cfg.requireKnownLicense,
+		UseFirstLicense:     cfg.useFirstLicense,
+		SkipNotices:         cfg.skipNotices,
 	})
 	if err != nil {
 		return err
@@ -154,6 +162,8 @@ func parseFlags(args []string, getenv func(string) string, getwd func() (string,
 	fs.StringVar(&legacyOutFile, "d", "", "legacy alias for -o")
 	fs.BoolVar(&cfg.includeTests, "include-tests", false, "include test dependencies")
 	fs.BoolVar(&cfg.skipNoLicense, "skip-no-license", false, "ignore modules with no license")
+	fs.BoolVar(&cfg.requireKnownLicense, "require-known-license", false, "fail if a module's LICENSE file cannot be classified")
+	fs.BoolVar(&cfg.useFirstLicense, "use-first-license", false, "use the highest-confidence match when multiple licenses match a LICENSE file")
 	fs.BoolVar(&cfg.skipNotices, "skip-notices", false, "do not include notice files in output")
 	fs.BoolVar(&flagModule, "m", false, "automatically use current 'go module' path as an import path")
 

@@ -14,6 +14,15 @@ type Options struct {
 	// When set to true, ignore libraries with no license
 	SkipNoLicense bool
 
+	// When set to true, fail if a LICENSE file cannot be classified.
+	// By default, unrecognized license files are included without a license name.
+	RequireKnownLicense bool
+
+	// When set to true, use the highest-confidence license name when multiple
+	// licenses match a single LICENSE file. By default, the license name is
+	// omitted when multiple licenses match.
+	UseFirstLicense bool
+
 	// When set to true, do not include notice files in output
 	SkipNotices bool
 

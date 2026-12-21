@@ -229,30 +229,192 @@ func TestGenerateGolden(t *testing.T) {
 	}
 }
 
-func TestGenerateDocIncludesTextWhenURLIsEmpty(t *testing.T) {
-	libs := []library{
+func TestGenerateTemplateVariants(t *testing.T) {
+	tests := []struct {
+		name        string
+		lib         library
+		wantDoc     []string
+		wantNotices []string
+		notWant     []string
+	}{
 		{
-			Library: licenses.Library{
-				Path:        "example.com/nourl",
-				LicenseText: "UNIQUE_MIT_TEXT",
+			name: "named license with license URL",
+			lib: library{
+				Library: licenses.Library{
+					Path:        "git.vanity.invalid/mod",
+					LicenseText: "MIT_TEXT",
+				},
+				Title:       "Module git.vanity.invalid/mod",
+				LicenseName: "MIT",
+				LibraryURL:  "https://git.vanity.invalid/mod/blob/v1.0.0/LICENSE",
 			},
-			Title:       "Module example.com/nourl",
-			LicenseName: "MIT",
-			LibraryURL:  "",
+			wantDoc: []string{
+				"The Module git.vanity.invalid/mod is licensed under the Terms of the MIT License.",
+				"See also https://git.vanity.invalid/mod/blob/v1.0.0/LICENSE.",
+				" MIT_TEXT",
+			},
+			wantNotices: []string{
+				"- git.vanity.invalid/mod (MIT; see https://git.vanity.invalid/mod/blob/v1.0.0/LICENSE)",
+				"Licensed under the Terms of the MIT License, see also https://git.vanity.invalid/mod/blob/v1.0.0/LICENSE.",
+				"MIT_TEXT",
+			},
+		},
+		{
+			name: "named license with notice URL and text",
+			lib: library{
+				Library: licenses.Library{
+					Path:        "git.vanity.invalid/mod",
+					LicenseText: "APACHE_TEXT",
+					NoticeText:  "NOTICE_TEXT",
+				},
+				Title:       "Module git.vanity.invalid/mod",
+				LicenseName: "Apache-2.0",
+				LibraryURL:  "https://git.vanity.invalid/mod/blob/v1.0.0/LICENSE",
+				NoticeURL:   "https://git.vanity.invalid/mod/blob/v1.0.0/NOTICE",
+			},
+			wantDoc: []string{
+				"The Module git.vanity.invalid/mod is licensed under the Terms of the Apache-2.0 License.",
+				"See also https://git.vanity.invalid/mod/blob/v1.0.0/LICENSE and https://git.vanity.invalid/mod/blob/v1.0.0/NOTICE.",
+				" APACHE_TEXT",
+				" NOTICE_TEXT",
+			},
+			wantNotices: []string{
+				"- git.vanity.invalid/mod (Apache-2.0; see https://git.vanity.invalid/mod/blob/v1.0.0/LICENSE)",
+				"Licensed under the Terms of the Apache-2.0 License, see also https://git.vanity.invalid/mod/blob/v1.0.0/LICENSE. See also the notice file at https://git.vanity.invalid/mod/blob/v1.0.0/NOTICE.",
+				"APACHE_TEXT",
+				"NOTICE_TEXT",
+			},
+		},
+		{
+			name: "named license without URL",
+			lib: library{
+				Library: licenses.Library{
+					Path:        "git.vanity.invalid/nourl",
+					LicenseText: "UNIQUE_MIT_TEXT",
+				},
+				Title:       "Module git.vanity.invalid/nourl",
+				LicenseName: "MIT",
+			},
+			wantDoc: []string{
+				"The Module git.vanity.invalid/nourl is licensed under the Terms of the MIT License.",
+				" UNIQUE_MIT_TEXT",
+			},
+			wantNotices: []string{
+				"- git.vanity.invalid/nourl (MIT)",
+				"Licensed under the Terms of the MIT License.",
+				"UNIQUE_MIT_TEXT",
+			},
+			notWant: []string{"See also", "see also"},
+		},
+		{
+			name: "unknown license with URL",
+			lib: library{
+				Library: licenses.Library{
+					Path:        "git.vanity.invalid/custom",
+					LicenseText: "CUSTOM_WITH_URL",
+				},
+				Title:      "Module git.vanity.invalid/custom",
+				LibraryURL: "https://git.vanity.invalid/custom/blob/v1.0.0/LICENSE",
+			},
+			wantDoc: []string{
+				"The Module git.vanity.invalid/custom is licensed under the following terms.",
+				"See also https://git.vanity.invalid/custom/blob/v1.0.0/LICENSE.",
+				" CUSTOM_WITH_URL",
+			},
+			wantNotices: []string{
+				"- git.vanity.invalid/custom (see https://git.vanity.invalid/custom/blob/v1.0.0/LICENSE)",
+				"Licensed under the following terms, see also https://git.vanity.invalid/custom/blob/v1.0.0/LICENSE.",
+				"CUSTOM_WITH_URL",
+			},
+			notWant: []string{"Terms of the  License", "()"},
+		},
+		{
+			name: "unknown license with notice URL and text",
+			lib: library{
+				Library: licenses.Library{
+					Path:        "git.vanity.invalid/custom",
+					LicenseText: "CUSTOM_TEXT",
+					NoticeText:  "CUSTOM_NOTICE",
+				},
+				Title:      "Module git.vanity.invalid/custom",
+				LibraryURL: "https://git.vanity.invalid/custom/blob/v1.0.0/LICENSE",
+				NoticeURL:  "https://git.vanity.invalid/custom/blob/v1.0.0/NOTICE",
+			},
+			wantDoc: []string{
+				"The Module git.vanity.invalid/custom is licensed under the following terms.",
+				"See also https://git.vanity.invalid/custom/blob/v1.0.0/LICENSE and https://git.vanity.invalid/custom/blob/v1.0.0/NOTICE.",
+				" CUSTOM_TEXT",
+				" CUSTOM_NOTICE",
+			},
+			wantNotices: []string{
+				"- git.vanity.invalid/custom (see https://git.vanity.invalid/custom/blob/v1.0.0/LICENSE)",
+				"Licensed under the following terms, see also https://git.vanity.invalid/custom/blob/v1.0.0/LICENSE. See also the notice file at https://git.vanity.invalid/custom/blob/v1.0.0/NOTICE.",
+				"CUSTOM_TEXT",
+				"CUSTOM_NOTICE",
+			},
+			notWant: []string{"Terms of the  License", "()"},
+		},
+		{
+			name: "unknown license without URL",
+			lib: library{
+				Library: licenses.Library{
+					Path:        "git.vanity.invalid/custom-nourl",
+					LicenseText: "CUSTOM_NO_URL",
+				},
+				Title: "Module git.vanity.invalid/custom-nourl",
+			},
+			wantDoc: []string{
+				"The Module git.vanity.invalid/custom-nourl is licensed under the following terms.",
+				" CUSTOM_NO_URL",
+			},
+			wantNotices: []string{
+				"- git.vanity.invalid/custom-nourl\n",
+				"Licensed under the following terms.",
+				"CUSTOM_NO_URL",
+			},
+			notWant: []string{"Terms of the  License", "()", "See also", "see also"},
 		},
 	}
-	src, err := generate(libs, Options{OutPackage: "p", DeclarationName: "N"})
-	if err != nil {
-		t.Fatalf("generate() unexpected error: %v", err)
-	}
-	// Both the constant value and the godoc comment should contain the license text.
-	if !strings.Contains(src, `const N = "`) || !strings.Contains(src, "UNIQUE_MIT_TEXT") {
-		t.Fatalf("expected UNIQUE_MIT_TEXT in generated constant")
-	}
-	constIdx := strings.Index(src, "const N = ")
-	docPart := src[:constIdx]
-	if !strings.Contains(docPart, "UNIQUE_MIT_TEXT") {
-		t.Errorf("expected UNIQUE_MIT_TEXT in doc comment even when LibraryURL is empty")
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			data := struct {
+				Libraries []library
+				Options   Options
+			}{
+				Libraries: []library{tc.lib},
+				Options:   Options{OutPackage: "p", DeclarationName: "N"},
+			}
+
+			var docBuf, noticeBuf strings.Builder
+			if err := templates.ExecuteTemplate(&docBuf, "doc.txt.tpl", data); err != nil {
+				t.Fatalf("doc.txt.tpl unexpected error: %v", err)
+			}
+			if err := templates.ExecuteTemplate(&noticeBuf, "notices.txt.tpl", data); err != nil {
+				t.Fatalf("notices.txt.tpl unexpected error: %v", err)
+			}
+			docOut := docBuf.String()
+			noticeOut := noticeBuf.String()
+
+			for _, want := range tc.wantDoc {
+				if !strings.Contains(docOut, want) {
+					t.Errorf("doc output missing %q:\n%s", want, docOut)
+				}
+			}
+			for _, want := range tc.wantNotices {
+				if !strings.Contains(noticeOut, want) {
+					t.Errorf("notices output missing %q:\n%s", want, noticeOut)
+				}
+			}
+			for _, bad := range tc.notWant {
+				if strings.Contains(docOut, bad) {
+					t.Errorf("doc output unexpectedly contains %q:\n%s", bad, docOut)
+				}
+				if strings.Contains(noticeOut, bad) {
+					t.Errorf("notices output unexpectedly contains %q:\n%s", bad, noticeOut)
+				}
+			}
+		})
 	}
 }
 

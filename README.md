@@ -47,7 +47,7 @@ The legal flag is implemented in the main package.
 ## Usage
 
 ```
-gogenlicense [-legal] [-help] [-o FILE] [-p PACKAGE] [-n NAME] [-include-tests] [-skip-no-license] [-skip-notices] [-m] [MODULE [MODULE...]]
+gogenlicense [-legal] [-help] [-o FILE] [-p PACKAGE] [-n NAME] [-include-tests] [-skip-no-license] [-require-known-license] [-use-first-license] [-skip-notices] [-m] [MODULE [MODULE...]]
 -legal
   Print legal notices and exit.
 -help
@@ -61,6 +61,10 @@ gogenlicense [-legal] [-help] [-o FILE] [-p PACKAGE] [-n NAME] [-include-tests] 
   Include test dependencies.
 -skip-no-license
   Ignore modules with no license.
+-require-known-license
+  Fail if a module's LICENSE file cannot be classified.
+-use-first-license
+  Use the highest-confidence match when multiple licenses match a LICENSE file.
 -skip-notices
   Do not include notice files in output.
 -o filename
@@ -72,6 +76,13 @@ MODULE
 -m
   automatically find the current 'go module' containing the working directory and include it in MODULE list.
 ```
+
+## License Detection
+
+Licenses are classified using [licenseclassifier (v2)](https://github.com/google/licenseclassifier).
+When a `LICENSE` file cannot be classified or matches multiple licenses, `gogenlicense` logs a warning and includes the full license text without a license name.
+Use `-require-known-license` to fail on unrecognized `LICENSE` files, or `-use-first-license` to use the highest-confidence match when multiple licenses match.
+Modules with no `LICENSE` file fail unless `-skip-no-license` is passed.
 
 ## Acknowledgements
 
